@@ -1,13 +1,27 @@
 import { useQuery } from "@tanstack/react-query";
 import "./App.css";
-import { option } from "./api/Api";
-import {postsOptions} from "./api/Api.js"
+
+import {getUser} from "./api/Api.js"
 function App() {
-  const { data, isPending, isError } = useQuery(option());
-  const posts = useQuery(postsOptions(data?.id))
-return posts.data?.map((post) => {
-   return <p key={post.id}>{post.title}</p>
-  })
+  const { data, isPending, isError, isFetching } = useQuery({
+    queryKey:["user"],
+    queryFn:getUser,
+    refetchInterval:5000,
+  });
+
+
+  if (isPending) return <p>Loading...</p>;
+  if(isFetching) return <p>is fetching</p>
+  if (isError) return <p>Error!</p>;
+
+  return (
+     <div>
+      <h2>{data.name}</h2>
+      <p>{data.email}</p>
+
+     
+    </div>
+  )
 }
 
 export default App;
